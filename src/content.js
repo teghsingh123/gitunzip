@@ -6,6 +6,8 @@
 
 const ZIP_EXTENSION = /\.zip$/i;
 
+let zipTrees = new Map(); // a dict with multiple trees which stores zips after they have been previewed in text form better for searching
+
 function isZipBlobPage() {
     return ZIP_EXTENSION.test(location.pathname);
 }
@@ -113,6 +115,7 @@ function createZipLink(rawLink) {
 
         //render in browser
         const tree = buildFileTree(files);
+        zipTrees.set(getRawUrl(), tree);
 
         const browserContainer = document.createElement('div');
         browserContainer.className = 'gitunzip-browser';
@@ -223,13 +226,38 @@ function ensureInjected() {
     rawLink.insertAdjacentElement('afterend', zipLink);
 }
 
+function ensureSearchInjected() {
+    if (document.querySelector('.gitunzip-search')) return;
+
+    const goToFileBox = findGoToFileBox();
+    if (!goToFileBox) return;
+
+    
+    //changed to 2 vars since function now returns 2 vars
+    const {searchBar, resultsContainer} = createZipSearchBox(goToFileBox);
+
+    searchBar.addEventListener('input', (e) => {
+        let query = e.target.value;
+        let results = [];
+        for (const tree of zipTrees.values()) {
+            const flattenedTree = flattenTree(tree);
+            results.push(...searchFiles(flattenedTree, query));
+        }
+        //resultcontainer from updated zipsearchbox function
+        renderSearchResults(results, resultsContainer);
+    })
+}
+
+
 const observer = new MutationObserver(() => {
     ensureInjected();
+    ensureSearchInjected();
 })
 
 observer.observe(document.body, {childList: true, subtree: true});
 
 ensureInjected();
+ensureSearchInjected();
 
 
 

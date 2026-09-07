@@ -10,8 +10,8 @@
   ],
   "content_scripts": [
     {
-      "matches": ["https://github.com/*/*/blob/*"],
-      "js": ["lib/fflate.js", "tree.js", "fileview.js", "content.js"],
+      "matches": ["https://github.com/*/*/blob/*", "https://github.com/*/*"],
+      "js": ["lib/fflate.js", "tree.js", "fileview.js", "search.js", "content.js"],
       "css": ["content.css"],
       "run_at": "document_idle",
       "world": "MAIN"
